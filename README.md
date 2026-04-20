@@ -1,11 +1,11 @@
-# 🚀 ProjectHub — Plateforme de Gestion de Projets Collaboratifs
+# 🚀 GestPro — Plateforme de Gestion de Projets Collaboratifs
 
 > MVP développé dans le cadre du projet full-stack "Digital Solutions"
 
 ![Laravel](https://img.shields.io/badge/Laravel-11.x-red?logo=laravel)
 ![React](https://img.shields.io/badge/React-18.x-blue?logo=react)
 ![MySQL](https://img.shields.io/badge/MySQL-8.x-orange?logo=mysql)
-![JWT](https://img.shields.io/badge/Auth-JWT-yellow)
+![Sanctum](https://img.shields.io/badge/Auth-Sanctum-purple?logo=laravel)
 ![Swagger](https://img.shields.io/badge/Docs-Swagger-green?logo=swagger)
 ![License](https://img.shields.io/badge/license-MIT-lightgrey)
 
@@ -30,16 +30,16 @@
 
 ## 📌 Aperçu du Projet
 
-**ProjectHub** est une plateforme web dynamique de gestion de projets collaboratifs destinée aux équipes internes de "Digital Solutions". Elle permet de créer et gérer des projets, d'assigner des tâches aux membres de l'équipe, et de suivre l'avancement en temps réel.
+**GestPro** est une plateforme web dynamique de gestion de projets collaboratifs destinée aux équipes internes de "Digital Solutions". Elle permet de créer et gérer des projets, d'assigner des tâches aux membres de l'équipe, et de suivre l'avancement en temps réel.
 
 ---
 
 ## ✨ Fonctionnalités
 
 ### Niveau 1 — Fonctionnalités de Base
-- 🔐 **Authentification** : Inscription, connexion/déconnexion, sessions JWT
+- 🔐 **Authentification** : Inscription, connexion/déconnexion via Laravel Sanctum
 - 👤 **Profil utilisateur** : Visualisation et édition
-- 🏷️ **Rôles** : Administrateur / Membre
+- 🏷️ **Rôles** : Administrateur / Membre (via Spatie Permission)
 - 📁 **Gestion des Projets (CRUD)** : Créer, lister (avec pagination), voir, modifier, supprimer
 - ✅ **Gestion des Tâches** : Ajout, assignation, changement de statut (À faire / En cours / Terminé), filtres
 
@@ -50,11 +50,10 @@
 - 🖱️ Drag & Drop pour changer le statut des tâches
 - 📊 Graphiques de statistiques simples
 - 💬 Commentaires sur les tâches
-- ⚡ Notifications temps réel via WebSockets
-- 🕓 Historique des modifications
+- 🕓 Historique des activités
 
 ### Niveau 3 — Bonus
-- 📎 Upload de fichiers pour les tâches
+- 📎 Upload et téléchargement de fichiers pour les tâches
 - 📄 Export PDF du projet
 - 📅 Calendrier des échéances
 
@@ -67,15 +66,13 @@
 | Frontend | React 18, React Router v6, TailwindCSS |
 | Backend | Laravel 11 (API RESTful) |
 | Base de données | MySQL 8.x |
-| Authentification | JWT (tymon/jwt-auth) + bcrypt |
+| Authentification | Laravel Sanctum + bcrypt |
+| Rôles & Permissions | Spatie Laravel Permission |
 | Documentation API | Swagger (darkaonline/l5-swagger) |
-| Temps réel | Laravel Echo + Pusher / Reverb |
 
 ---
 
 ## ✅ Prérequis
-
-Assurez-vous d'avoir installé les éléments suivants sur votre machine :
 
 - [PHP](https://www.php.net/) >= 8.2
 - [Composer](https://getcomposer.org/) >= 2.x
@@ -90,30 +87,17 @@ Assurez-vous d'avoir installé les éléments suivants sur votre machine :
 ### 1. Cloner le dépôt
 
 ```bash
-git clone https://github.com/votre-username/projecthub.git
-cd projecthub
+git clone https://github.com/Alphatechn/exam-dev-web-dynamique.git
+cd exam-dev-web-dynamique
 ```
-
----
 
 ### 2. Installation du Backend (Laravel 11)
 
 ```bash
 cd server
 composer install
-```
-
-Copiez le fichier d'environnement et générez la clé applicative :
-
-```bash
 cp .env.example .env
 php artisan key:generate
-```
-
-Générez la clé JWT :
-
-```bash
-php artisan jwt:secret
 ```
 
 Créez la base de données MySQL, puis lancez les migrations et les seeders :
@@ -129,18 +113,11 @@ Générez la documentation Swagger :
 php artisan l5-swagger:generate
 ```
 
----
-
 ### 3. Installation du Frontend (React)
 
 ```bash
 cd ../client
 npm install
-```
-
-Copiez le fichier d'environnement :
-
-```bash
 cp .env.example .env
 ```
 
@@ -165,23 +142,18 @@ DB_DATABASE=projecthub_db
 DB_USERNAME=root
 DB_PASSWORD=votre_mot_de_passe
 
-# JWT
-JWT_SECRET=                     # généré par php artisan jwt:secret
-JWT_TTL=10080                   # durée en minutes (7 jours)
-
-# CORS
-FRONTEND_URL=http://localhost:3000
+# Sanctum
+SANCTUM_STATEFUL_DOMAINS=localhost:5173
+FRONTEND_URL=http://localhost:5173
 
 # Upload fichiers
 FILESYSTEM_DISK=local
-MAX_UPLOAD_SIZE=5120             # en Ko (5 Mo)
 ```
 
 ### Frontend — `client/.env`
 
 ```env
-REACT_APP_API_URL=http://localhost:8000/api
-REACT_APP_SOCKET_URL=http://localhost:8000
+VITE_API_URL=http://localhost:8000/api
 ```
 
 ---
@@ -198,9 +170,9 @@ php artisan serve
 **Terminal 2 — Frontend React :**
 ```bash
 cd client
-npm start
+npm run dev
 ```
-> L'interface est disponible sur `http://localhost:3000`
+> L'interface est disponible sur `http://localhost:5173`
 
 ---
 
@@ -212,7 +184,7 @@ Une fois le backend lancé, la documentation interactive Swagger est accessible 
 http://localhost:8000/api/documentation
 ```
 
-Elle liste tous les endpoints disponibles, les paramètres attendus et permet de tester les requêtes directement depuis le navigateur.
+Elle liste tous les endpoints, les paramètres attendus et permet de tester les requêtes directement depuis le navigateur.
 
 ---
 
@@ -220,7 +192,7 @@ Elle liste tous les endpoints disponibles, les paramètres attendus et permet de
 
 ### Base URL : `http://localhost:8000/api`
 
-> 🔒 Les routes marquées **[Auth]** nécessitent un token JWT dans le header :
+> 🔒 Les routes protégées nécessitent le header :
 > `Authorization: Bearer <token>`
 
 ---
@@ -229,36 +201,12 @@ Elle liste tous les endpoints disponibles, les paramètres attendus et permet de
 
 | Méthode | Endpoint | Description | Auth |
 |---|---|---|---|
-| `POST` | `/auth/register` | Inscription d'un nouvel utilisateur | ❌ |
-| `POST` | `/auth/login` | Connexion et obtention du token JWT | ❌ |
-| `POST` | `/auth/logout` | Déconnexion (invalidation du token) | ✅ |
+| `POST` | `/auth/register` | Inscription | ❌ |
+| `POST` | `/auth/login` | Connexion et obtention du token | ❌ |
+| `POST` | `/auth/logout` | Déconnexion (token courant) | ✅ |
+| `POST` | `/auth/logout-all` | Déconnexion de tous les appareils | ✅ |
 | `GET` | `/auth/me` | Profil de l'utilisateur connecté | ✅ |
-| `POST` | `/auth/refresh` | Rafraîchir le token JWT | ✅ |
-
-**Exemple — Inscription :**
-```json
-POST /api/auth/register
-{
-  "nom": "Jean Dupont",
-  "email": "jean@example.com",
-  "password": "MotDePasse123!",
-  "password_confirmation": "MotDePasse123!"
-}
-```
-
-**Exemple — Réponse :**
-```json
-{
-  "message": "Inscription réussie",
-  "token": "eyJhbGciOiJIUzI1NiIsInR...",
-  "user": {
-    "id": 1,
-    "nom": "Jean Dupont",
-    "email": "jean@example.com",
-    "role": "membre"
-  }
-}
-```
+| `PUT` | `/auth/profile` | Modifier son profil | ✅ |
 
 ---
 
@@ -266,10 +214,7 @@ POST /api/auth/register
 
 | Méthode | Endpoint | Description | Auth |
 |---|---|---|---|
-| `GET` | `/users` | Lister tous les utilisateurs | ✅ Admin |
-| `GET` | `/users/{id}` | Détails d'un utilisateur | ✅ |
-| `PUT` | `/users/{id}` | Modifier son profil | ✅ |
-| `DELETE` | `/users/{id}` | Supprimer un utilisateur | ✅ Admin |
+| `GET` | `/users` | Lister tous les utilisateurs | ✅ |
 
 ---
 
@@ -277,18 +222,13 @@ POST /api/auth/register
 
 | Méthode | Endpoint | Description | Auth |
 |---|---|---|---|
-| `GET` | `/projects` | Lister tous les projets (paginé) | ✅ |
-| `POST` | `/projects` | Créer un nouveau projet | ✅ |
-| `GET` | `/projects/{id}` | Détails d'un projet | ✅ |
-| `PUT` | `/projects/{id}` | Modifier un projet (créateur) | ✅ |
-| `DELETE` | `/projects/{id}` | Supprimer un projet (créateur/admin) | ✅ |
-| `GET` | `/projects/{id}/members` | Membres d'un projet | ✅ |
-| `POST` | `/projects/{id}/members` | Ajouter un membre | ✅ |
-
-**Paramètres de pagination :**
-```
-GET /api/projects?page=1&per_page=10&search=nom&sort=created_at&order=desc
-```
+| `GET` | `/projects` | Lister tous les projets | ✅ |
+| `POST` | `/projects` | Créer un projet | ✅ |
+| `GET` | `/projects/{project}` | Détails d'un projet | ✅ |
+| `PUT` | `/projects/{project}` | Modifier un projet | ✅ |
+| `DELETE` | `/projects/{project}` | Supprimer un projet | ✅ |
+| `POST` | `/projects/{project}/members` | Ajouter un membre | ✅ |
+| `DELETE` | `/projects/{project}/members/{userId}` | Retirer un membre | ✅ |
 
 ---
 
@@ -296,17 +236,13 @@ GET /api/projects?page=1&per_page=10&search=nom&sort=created_at&order=desc
 
 | Méthode | Endpoint | Description | Auth |
 |---|---|---|---|
-| `GET` | `/projects/{id}/tasks` | Lister les tâches d'un projet | ✅ |
-| `POST` | `/projects/{id}/tasks` | Créer une tâche | ✅ |
-| `GET` | `/tasks/{id}` | Détails d'une tâche | ✅ |
-| `PUT` | `/tasks/{id}` | Modifier une tâche | ✅ |
-| `PATCH` | `/tasks/{id}/status` | Changer le statut | ✅ |
-| `DELETE` | `/tasks/{id}` | Supprimer une tâche | ✅ |
-
-**Filtres disponibles :**
-```
-GET /api/projects/{id}/tasks?statut=en_cours&assigne_a=2
-```
+| `GET` | `/projects/{project}/tasks` | Tâches d'un projet | ✅ |
+| `POST` | `/projects/{project}/tasks` | Créer une tâche | ✅ |
+| `GET` | `/tasks/me/assigned` | Mes tâches assignées | ✅ |
+| `GET` | `/tasks/{task}` | Détails d'une tâche | ✅ |
+| `PUT` | `/tasks/{task}` | Modifier une tâche | ✅ |
+| `PATCH` | `/tasks/{task}/status` | Changer le statut | ✅ |
+| `DELETE` | `/tasks/{task}` | Supprimer une tâche | ✅ |
 
 ---
 
@@ -314,9 +250,28 @@ GET /api/projects/{id}/tasks?statut=en_cours&assigne_a=2
 
 | Méthode | Endpoint | Description | Auth |
 |---|---|---|---|
-| `GET` | `/tasks/{id}/comments` | Lister les commentaires | ✅ |
-| `POST` | `/tasks/{id}/comments` | Ajouter un commentaire | ✅ |
-| `DELETE` | `/comments/{id}` | Supprimer un commentaire | ✅ |
+| `GET` | `/tasks/{task}/comments` | Lister les commentaires | ✅ |
+| `POST` | `/tasks/{task}/comments` | Ajouter un commentaire | ✅ |
+| `DELETE` | `/comments/{comment}` | Supprimer un commentaire | ✅ |
+
+---
+
+### 📎 Pièces Jointes
+
+| Méthode | Endpoint | Description | Auth |
+|---|---|---|---|
+| `GET` | `/tasks/{task}/attachments` | Lister les fichiers | ✅ |
+| `POST` | `/tasks/{task}/attachments` | Uploader un fichier | ✅ |
+| `GET` | `/attachments/{attachment}/download` | Télécharger un fichier | ✅ |
+| `DELETE` | `/attachments/{attachment}` | Supprimer un fichier | ✅ |
+
+---
+
+### 📜 Activités
+
+| Méthode | Endpoint | Description | Auth |
+|---|---|---|---|
+| `GET` | `/activities` | Historique des activités | ✅ |
 
 ---
 
@@ -325,78 +280,47 @@ GET /api/projects/{id}/tasks?statut=en_cours&assigne_a=2
 ### Schéma Simplifié
 
 ```sql
--- Table des utilisateurs
-utilisateurs (
-  id               BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  nom              VARCHAR(100) NOT NULL,
-  email            VARCHAR(255) UNIQUE NOT NULL,
-  password         VARCHAR(255) NOT NULL,
-  role             ENUM('admin', 'membre') DEFAULT 'membre',
-  avatar_url       VARCHAR(500),
-  created_at       TIMESTAMP,
-  updated_at       TIMESTAMP
-)
+utilisateurs (id, name, email, password, created_at, updated_at)
 
--- Table des projets
-projets (
-  id               BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  titre            VARCHAR(255) NOT NULL,
-  description      TEXT,
-  createur_id      BIGINT UNSIGNED REFERENCES utilisateurs(id),
-  date_fin         TIMESTAMP NULL,
-  created_at       TIMESTAMP,
-  updated_at       TIMESTAMP
-)
+projets (id, titre, description, createur_id, statut, date_fin, created_at, updated_at)
 
--- Table des tâches
 taches (
-  id               BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  projet_id        BIGINT UNSIGNED REFERENCES projets(id),
-  titre            VARCHAR(255) NOT NULL,
-  description      TEXT,
-  assigne_a        BIGINT UNSIGNED REFERENCES utilisateurs(id),
-  statut           ENUM('a_faire', 'en_cours', 'termine') DEFAULT 'a_faire',
-  echeance         TIMESTAMP NULL,
-  created_at       TIMESTAMP,
-  updated_at       TIMESTAMP
+  id, projet_id, titre, description, assigne_a,
+  statut ENUM('a_faire','en_cours','termine'),
+  priorite, echeance, created_at, updated_at
 )
 
--- Table de jonction projets <-> membres (N-N)
-projet_membres (
-  projet_id        BIGINT UNSIGNED REFERENCES projets(id),
-  user_id          BIGINT UNSIGNED REFERENCES utilisateurs(id),
-  PRIMARY KEY (projet_id, user_id)
-)
+projet_membres (projet_id, user_id)   -- relation N-N
 
--- Table des commentaires
-commentaires (
-  id               BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  tache_id         BIGINT UNSIGNED REFERENCES taches(id),
-  auteur_id        BIGINT UNSIGNED REFERENCES utilisateurs(id),
-  contenu          TEXT NOT NULL,
-  created_at       TIMESTAMP,
-  updated_at       TIMESTAMP
-)
+commentaires (id, tache_id, auteur_id, contenu, created_at, updated_at)
+
+attachements (id, tache_id, user_id, nom_fichier, chemin, created_at, updated_at)
+
+activites (id, user_id, type, description, created_at)
+
+-- Tables Spatie Permission
+roles, permissions, model_has_roles, model_has_permissions, role_has_permissions
 ```
 
 ### Relations
-- `utilisateurs` → `projets` : 1-N (un utilisateur crée plusieurs projets)
-- `projets` → `taches` : 1-N (un projet contient plusieurs tâches)
+- `utilisateurs` → `projets` : 1-N (créateur)
 - `projets` ↔ `utilisateurs` : N-N via `projet_membres`
+- `projets` → `taches` : 1-N
 - `taches` → `commentaires` : 1-N
+- `taches` → `attachements` : 1-N
 
 ---
 
 ## 👥 Utilisateurs de Test
 
-Après avoir exécuté `php artisan db:seed`, les comptes suivants sont disponibles :
+Après `php artisan db:seed` :
 
 | Rôle | Email | Mot de passe |
 |---|---|---|
-| Administrateur | `admin@projecthub.com` | `Admin123!` |
-| Membre | `alice@projecthub.com` | `Alice123!` |
-| Membre | `bob@projecthub.com` | `Bob123!` |
-| Membre | `carol@projecthub.com` | `Carol123!` |
+| Administrateur | `admin@example.com` | `password123` |
+| Membre | `jean@example.com` | `password123` |
+| Membre | `marie@example.com` | `password123` |
+| Membre | `pierre@example.com` | `password123` |
 
 > ⚠️ Ces identifiants sont uniquement destinés à l'environnement de développement/test.
 
@@ -405,12 +329,11 @@ Après avoir exécuté `php artisan db:seed`, les comptes suivants sont disponib
 ## 🔒 Sécurité
 
 - **Mots de passe** : Hachés avec `bcrypt` via Laravel Hash
-- **Authentification** : Tokens JWT avec expiration configurable (tymon/jwt-auth)
-- **Validation** : Toutes les entrées validées via les Form Requests Laravel
-- **CORS** : Configuré via `config/cors.php`
+- **Authentification** : Laravel Sanctum (tokens API)
+- **Rôles & Permissions** : Spatie Laravel Permission (`administrateur` / `membre`)
+- **Validation** : Form Requests Laravel sur toutes les entrées
+- **CORS** : Configuré via `config/cors.php` pour autoriser `http://localhost:5173`
 - **Variables sensibles** : Stockées dans `.env` (jamais committées)
-- **Protection XSS/CSRF** : Middleware Laravel intégré
-- **Rate Limiting** : Throttle middleware sur les routes API
 
 ---
 
